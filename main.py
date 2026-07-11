@@ -4,6 +4,7 @@
 import sys
 import time
 import pandas as pd
+from datetime import date, timedelta
 from src.db_manager import DatabaseManager
 from src.data_generator import generate_stock_metadata, generate_price_data
 from src.technical_indicators import compute_all_indicators
@@ -29,14 +30,21 @@ def main():
     db.create_tables()
     print('  Tables ready.')
 
-    # 2. Generate data
+    # 2. Generate data (5-year window ending today, seed rotates every 2 days)
     print('\n[2/7] Generating stock data (20 stocks, 5 years)...')
+    end_date = date.today()
+    start_date = end_date.replace(year=end_date.year - 5)
+    run_seed = end_date.toordinal() // 2  # changes every 2 days
     stocks_df = generate_stock_metadata()
-    prices_df = generate_price_data(stocks_df)
+    prices_df = generate_price_data(stocks_df,
+                                     start_date=start_date.isoformat(),
+                                     end_date=end_date.isoformat(),
+                                     seed=run_seed)
     print(f'  Generated {len(stocks_df)} stocks, {len(prices_df):,} price rows.')
 
-    # 3. Insert into MySQL
+    # 3. Clear old data & insert new into MySQL
     print('\n[3/7] Inserting data into MySQL...')
+    db.clear_all_data()
     db.insert_stocks(stocks_df)
     db.insert_prices(prices_df)
     print('  Data inserted.')
