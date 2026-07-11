@@ -36,7 +36,7 @@ CREATE TABLE indicators (
     ma_20 DECIMAL(10,2),
     ma_60 DECIMAL(10,2),
     macd DECIMAL(10,4),
-    signal DECIMAL(10,4),
+    `signal` DECIMAL(10,4),
     histogram DECIMAL(10,4),
     rsi DECIMAL(10,4),
     bb_upper DECIMAL(10,2),
