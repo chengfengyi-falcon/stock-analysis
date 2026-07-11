@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Stock Analysis Pipeline - one-click run."""
+
+import sys
+import time
+import pandas as pd
+from src.db_manager import DatabaseManager
+from src.data_generator import generate_stock_metadata, generate_price_data
+from src.technical_indicators import compute_all_indicators
+from src.portfolio_analysis import (
+    compute_daily_returns, annualized_return, annualized_volatility,
+    sharpe_ratio, correlation_matrix, efficient_frontier,
+    get_best_portfolios, portfolio_stats,
+)
+from src.strategy_backtest import dual_ma_strategy, compute_strategy_metrics
+from src.visualizations import generate_all_charts
+
+
+def main():
+    print('=' * 60)
+    print('  Stock Analysis Pipeline')
+    print('=' * 60)
+
+    t0 = time.time()
+
+    # 1. Connect & init DB
+    print('\n[1/7] Connecting to MySQL...')
+    db = DatabaseManager()
+    db.create_tables()
+    print('  Tables ready.')
+
+    # 2. Generate data
+    print('\n[2/7] Generating stock data (20 stocks, 5 years)...')
+    stocks_df = generate_stock_metadata()
+    prices_df = generate_price_data(stocks_df)
+    print(f'  Generated {len(stocks_df)} stocks, {len(prices_df):,} price rows.')
+
+    # 3. Insert into MySQL
+    print('\n[3/7] Inserting data into MySQL...')
+    db.insert_stocks(stocks_df)
+    db.insert_prices(prices_df)
+    print('  Data inserted.')
+
+    # 4. Compute technical indicators
+    print('\n[4/7] Computing technical indicators...')
+    all_indicators = []
+    for stock_id in range(1, len(stocks_df) + 1):
+        stock_prices = db.get_stock_prices(stock_id)
+        ind = compute_all_indicators(stock_prices)
+        all_indicators.append(ind)
+    all_indicators = pd.concat(all_indicators, ignore_index=True)
+    db.insert_indicators(all_indicators)
+    print(f'  Computed indicators for {len(stocks_df)} stocks.')
+
+    # 5. Portfolio analysis
+    print('\n[5/7] Running portfolio analysis...')
+    prices_pivot = db.get_prices_with_symbols()
+    prices_pivot = prices_pivot.pivot(index='trade_date', columns='symbol', values='close')
+    daily_returns = compute_daily_returns(prices_pivot)
+
+    ann_returns = annualized_return(daily_returns)
+    ann_vol = annualized_volatility(daily_returns)
+    sharpe = sharpe_ratio(daily_returns)
+
+    print('  Top 5 by Sharpe ratio:')
+    for sym in sharpe.nlargest(5).index:
+        print(f'    {sym}: Sharpe={sharpe[sym]:.3f}, '
+              f'Return={ann_returns[sym]:.2%}, Vol={ann_vol[sym]:.2%}')
+
+    ef_df = efficient_frontier(daily_returns)
+    best = get_best_portfolios(ef_df)
+    print(f'  Max Sharpe portfolio: ret={best["max_sharpe"]["return"]:.2%}, '
+          f'vol={best["max_sharpe"]["volatility"]:.2%}')
+
+    equal_weight_stats = portfolio_stats(daily_returns)
+    print(f'  Equal-weight portfolio: ret={equal_weight_stats["annual_return"]:.2%}, '
+          f'sharpe={equal_weight_stats["sharpe_ratio"]:.3f}')
+
+    # 6. Strategy backtest
+    print('\n[6/7] Running strategy backtest (sample stock)...')
+    sample_prices = db.get_stock_prices(1)
+    sample_symbol = stocks_df.iloc[0]['symbol']
+    strategy_df = dual_ma_strategy(sample_prices)
+    strategy_metrics = compute_strategy_metrics(strategy_df)
+    print(f'  {sample_symbol} Dual MA Strategy:')
+    for k, v in strategy_metrics.items():
+        print(f'    {k}: {v}')
+
+    # 7. Generate charts
+    print('\n[7/7] Generating visualizations...')
+    charts = generate_all_charts(db, 'output/charts')
+
+    elapsed = time.time() - t0
+    print(f'\n{"=" * 60}')
+    print(f'  Pipeline complete in {elapsed:.1f}s')
+    print(f'  Charts saved to output/charts/')
+    print(f'{"=" * 60}')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
