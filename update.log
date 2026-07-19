@@ -72,3 +72,72 @@ To https://github.com/chengfengyi-falcon/stock-analysis.git
    8c56697..8a797bc  main -> main
 Pushed to GitHub.
 === Update complete: 2026-07-11 20:22 ===
+=== Stock Analysis Auto-Update: 2026-07-18 15:26 ===
+Starting MySQL
+..................................................................................................... ERROR! The server quit without updating PID file (/opt/homebrew/var/mysql/bogon.pid).
+============================================================
+  Stock Analysis Pipeline
+============================================================
+
+[1/7] Connecting to MySQL...
+  Tables ready.
+
+[2/7] Generating stock data (20 stocks, 5 years)...
+  Generated 20 stocks, 26,100 price rows.
+
+[3/7] Inserting data into MySQL...
+  Data inserted.
+
+[4/7] Computing technical indicators...
+  Computed indicators for 20 stocks.
+
+[5/7] Running portfolio analysis...
+  Top 5 by Sharpe ratio:
+    AAPL: Sharpe=1.281, Return=54.62%, Vol=40.29%
+    GS: Sharpe=1.147, Return=25.94%, Vol=19.99%
+    AMZN: Sharpe=1.088, Return=34.15%, Vol=28.64%
+    PFE: Sharpe=0.946, Return=18.99%, Vol=16.90%
+    COST: Sharpe=0.769, Return=13.76%, Vol=14.00%
+  Max Sharpe portfolio: ret=18.49%, vol=6.20%
+  Equal-weight portfolio: ret=12.47%, sharpe=1.686
+
+[6/7] Running strategy backtest (sample stock)...
+  AAPL Dual MA Strategy:
+    total_return: 419.96
+    market_return: 1008.31
+    excess_return: -588.36
+    max_drawdown: -34.16
+    sharpe_ratio: 1.0573
+    market_sharpe: 1.2812
+    win_rate: 35.71
+    total_trades: 14
+    buy_signals: 14
+    sell_signals: 13
+
+[7/7] Generating visualizations...
+Generated 7 charts:
+  output/charts/AAPL_price_ma.png
+  output/charts/AAPL_macd_rsi.png
+  output/charts/AAPL_interactive.html
+  output/charts/correlation_heatmap.png
+  output/charts/efficient_frontier.html
+  output/charts/AAPL_equity_curve.png
+  output/charts/sector_performance.png
+
+============================================================
+  Pipeline complete in 9.4s
+  Charts saved to output/charts/
+============================================================
+作者身份未知
+
+*** 请告诉我您是谁。
+
+运行
+
+  git config --global user.email "you@example.com"
+  git config --global user.name "Your Name"
+
+来设置您账号的默认身份标识。
+如果仅在本仓库设置身份标识，则省略 --global 参数。
+
+致命错误：无法自动探测邮件地址（得到 'wuqqi@bogon.(none)'）
