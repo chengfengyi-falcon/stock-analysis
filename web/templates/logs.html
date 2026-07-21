@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1>运行日志</h1>
+    <div class="filter-row">
+        <select id="log-status-filter">
+            <option value="">全部状态</option>
+            <option value="success">成功</option>
+            <option value="failure">失败</option>
+        </select>
+    </div>
+</div>
+
+<div id="logs-container">
+    <p class="text-muted">加载中...</p>
+</div>
+{% endblock %}

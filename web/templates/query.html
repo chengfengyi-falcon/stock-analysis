@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1>数据查询</h1>
+</div>
+
+<div class="card filter-card">
+    <div class="filter-row">
+        <div class="filter-group">
+            <label for="stock-select">股票</label>
+            <select id="stock-select">
+                <option value="">加载中...</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="start-date">起始日期</label>
+            <input type="date" id="start-date">
+        </div>
+        <div class="filter-group">
+            <label for="end-date">结束日期</label>
+            <input type="date" id="end-date">
+        </div>
+        <div class="filter-group filter-actions">
+            <button class="btn btn-primary" id="query-btn">查询</button>
+            <button class="btn btn-outline" id="download-csv-btn">下载 CSV</button>
+        </div>
+    </div>
+</div>
+
+<div class="card" id="query-chart-container" style="display:none">
+    <div class="card-title">交互式图表</div>
+    <iframe id="chart-iframe" style="width:100%;height:600px;border:none;"></iframe>
+</div>
+
+<div class="card" id="query-table-container" style="display:none">
+    <div class="card-title">OHLCV 数据</div>
+    <div class="table-wrapper">
+        <table class="data-table" id="query-table">
+            <thead>
+                <tr>
+                    <th>日期</th>
+                    <th>开盘</th>
+                    <th>最高</th>
+                    <th>最低</th>
+                    <th>收盘</th>
+                    <th>成交量</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="query-empty" class="card">
+    <p class="text-muted">选择股票和日期范围后点击"查询"</p>
+</div>
+{% endblock %}

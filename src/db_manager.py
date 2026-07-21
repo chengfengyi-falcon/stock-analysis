@@ -84,6 +84,38 @@ class DatabaseManager:
             "ORDER BY trade_date", self.engine
         )
 
+    def get_stock_prices_range(self, stock_id, start_date, end_date):
+        return pd.read_sql(
+            "SELECT * FROM stock_prices "
+            "WHERE stock_id = %(sid)s AND trade_date >= %(start)s AND trade_date <= %(end)s "
+            "ORDER BY trade_date", self.engine,
+            params={'sid': stock_id, 'start': start_date, 'end': end_date}
+        )
+
+    def get_prices_with_symbols_range(self, start_date, end_date):
+        return pd.read_sql(
+            "SELECT sp.trade_date, s.symbol, sp.open, sp.high, sp.low, sp.close, sp.volume "
+            "FROM stock_prices sp JOIN stocks s ON sp.stock_id = s.id "
+            "WHERE sp.trade_date >= %(start)s AND sp.trade_date <= %(end)s "
+            "ORDER BY sp.trade_date, s.symbol", self.engine,
+            params={'start': start_date, 'end': end_date}
+        )
+
+    def get_indicators_range(self, stock_id, start_date, end_date):
+        return pd.read_sql(
+            "SELECT * FROM indicators "
+            "WHERE stock_id = %(sid)s AND trade_date >= %(start)s AND trade_date <= %(end)s "
+            "ORDER BY trade_date", self.engine,
+            params={'sid': stock_id, 'start': start_date, 'end': end_date}
+        )
+
+    def get_date_range(self):
+        row = pd.read_sql(
+            "SELECT MIN(trade_date) AS min_date, MAX(trade_date) AS max_date "
+            "FROM stock_prices", self.engine
+        )
+        return str(row['min_date'][0])[:10], str(row['max_date'][0])[:10]
+
     def clear_all_data(self):
         with self.engine.connect() as conn:
             conn.execute(text("DELETE FROM indicators"))

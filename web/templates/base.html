@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Analysis Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="tab-nav">
+        <a href="/overview" class="tab-link {% if active_tab == 'overview' %}active{% endif %}">
+            <span class="tab-icon">&#9632;</span> 概览
+        </a>
+        <a href="/query" class="tab-link {% if active_tab == 'query' %}active{% endif %}">
+            <span class="tab-icon">&#9776;</span> 数据查询
+        </a>
+        <a href="/analysis" class="tab-link {% if active_tab == 'analysis' %}active{% endif %}">
+            <span class="tab-icon">&#9733;</span> 分析报告
+        </a>
+        <a href="/logs" class="tab-link {% if active_tab == 'logs' %}active{% endif %}">
+            <span class="tab-icon">&#9776;</span> 运行日志
+        </a>
+    </nav>
+
+    <main class="content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
